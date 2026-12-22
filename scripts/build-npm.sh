@@ -17,6 +17,10 @@ echo "📦 Building web application (standalone)..."
 cd "$WEB_DIR"
 npm run build:standalone
 
+echo "📦 Bundling @dbt-ui/core for the CLI..."
+cd "$ROOT_DIR"
+npm run build:cli-core
+
 echo "📁 Preparing CLI package..."
 rm -rf "$CLI_DIR/web-app"
 rm -rf "$CLI_DIR/node_modules"

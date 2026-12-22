@@ -1,0 +1,703 @@
+{
+  "metadata": {
+    "dbt_schema_version": "https://schemas.getdbt.com/dbt/manifest/v12.json",
+    "dbt_version": "2.0.8",
+    "generated_at": "2026-12-22T13:39:20.775207Z",
+    "invocation_started_at": "2026-12-22T13:39:20.639039Z",
+    "env": {},
+    "project_name": "demo",
+    "user_id": null,
+    "send_anonymous_usage_stats": null,
+    "adapter_type": "duckdb",
+    "quoting": {
+      "database": true,
+      "identifier": true,
+      "schema": true
+    }
+  },
+  "nodes": {
+    "model.demo.mart.v1": {
+      "resource_type": "model",
+      "unique_id": "model.demo.mart.v1",
+      "database": "demo",
+      "schema": "main",
+      "name": "mart",
+      "package_name": "demo",
+      "fqn": [
+        "demo",
+        "mart",
+        "v1"
+      ],
+      "path": "mart_v1.sql",
+      "original_file_path": "models/mart_v1.sql",
+      "patch_path": "demo://models/schema.yml",
+      "description": "Mart versionado",
+      "tags": [],
+      "classifiers": [],
+      "meta": {},
+      "alias": "mart_v1",
+      "relation_name": "\"demo\".\"main\".\"mart_v1\"",
+      "compiled_path": "target/compiled/demo/models/mart_v1.sql",
+      "columns": {},
+      "depends_on": {
+        "macros": [],
+        "nodes": [
+          "model.demo.stg_events"
+        ],
+        "nodes_with_ref_location": [
+          [
+            "model.demo.stg_events",
+            {
+              "line": 1,
+              "col": 16,
+              "index": 15,
+              "file": "models/mart_v1.sql",
+              "expanded": null
+            }
+          ]
+        ]
+      },
+      "refs": [
+        {
+          "name": "stg_events",
+          "package": null,
+          "version": null
+        }
+      ],
+      "sources": [],
+      "functions": [],
+      "raw_code": "select id from {{ ref('stg_events') }}",
+      "compiled": true,
+      "compiled_code": "select id from \"demo\".\"main\".\"stg_events\"",
+      "unrendered_config": {
+        "materialized": "view"
+      },
+      "metrics": [],
+      "checksum": {
+        "name": "sha256",
+        "checksum": "200169d4d390a6c5f685cbe68da0a90412efd254e0a5ab7540f1196c38fd8aaf"
+      },
+      "language": "sql",
+      "contract": {
+        "alias_types": true,
+        "enforced": false
+      },
+      "access": "protected",
+      "config": {
+        "enabled": true,
+        "alias": null,
+        "database": null,
+        "schema": null,
+        "tags": [],
+        "meta": {},
+        "group": null,
+        "materialized": "view",
+        "incremental_strategy": null,
+        "batch_size": null,
+        "lookback": 1,
+        "begin": null,
+        "persist_docs": {},
+        "post-hook": [],
+        "pre-hook": [],
+        "quoting": {
+          "database": true,
+          "identifier": true,
+          "schema": true,
+          "snowflake_ignore_case": false
+        },
+        "column_types": {},
+        "full_refresh": null,
+        "unique_key": null,
+        "on_schema_change": null,
+        "on_configuration_change": "apply",
+        "on_error": null,
+        "grants": {},
+        "packages": [],
+        "docs": {
+          "show": true,
+          "node_color": null
+        },
+        "contract": {
+          "alias_types": true,
+          "enforced": false
+        },
+        "event_time": null,
+        "concurrent_batches": null,
+        "access": "protected",
+        "static_analysis": "baseline",
+        "freshness": null,
+        "latest_version_pointer": {
+          "enabled": null,
+          "alias": null
+        }
+      },
+      "version": 1,
+      "latest_version": 2,
+      "constraints": [],
+      "primary_key": []
+    },
+    "model.demo.mart.v2": {
+      "resource_type": "model",
+      "unique_id": "model.demo.mart.v2",
+      "database": "demo",
+      "schema": "main",
+      "name": "mart",
+      "package_name": "demo",
+      "fqn": [
+        "demo",
+        "mart",
+        "v2"
+      ],
+      "path": "mart_v2.sql",
+      "original_file_path": "models/mart_v2.sql",
+      "patch_path": "demo://models/schema.yml",
+      "description": "Mart versionado",
+      "tags": [],
+      "classifiers": [],
+      "meta": {},
+      "alias": "mart_v2",
+      "relation_name": "\"demo\".\"main\".\"mart_v2\"",
+      "compiled_path": "target/compiled/demo/models/mart_v2.sql",
+      "columns": {},
+      "depends_on": {
+        "macros": [],
+        "nodes": [
+          "model.demo.stg_events",
+          "seed.demo.raw_users"
+        ],
+        "nodes_with_ref_location": [
+          [
+            "model.demo.stg_events",
+            {
+              "line": 1,
+              "col": 61,
+              "index": 60,
+              "file": "models/mart_v2.sql",
+              "expanded": null
+            }
+          ],
+          [
+            "seed.demo.raw_users",
+            {
+              "line": 1,
+              "col": 92,
+              "index": 91,
+              "file": "models/mart_v2.sql",
+              "expanded": null
+            }
+          ]
+        ]
+      },
+      "refs": [
+        {
+          "name": "stg_events",
+          "package": null,
+          "version": null
+        },
+        {
+          "name": "raw_users",
+          "package": null,
+          "version": null
+        }
+      ],
+      "sources": [],
+      "functions": [],
+      "raw_code": "{{ config(materialized='table') }} select s.id, u.name from {{ ref('stg_events') }} s join {{ ref('raw_users') }} u on u.id=s.id",
+      "compiled": true,
+      "compiled_code": " select s.id, u.name from \"demo\".\"main\".\"stg_events\" s join \"demo\".\"main\".\"raw_users\" u on u.id=s.id",
+      "unrendered_config": {
+        "materialized": "table"
+      },
+      "metrics": [],
+      "checksum": {
+        "name": "sha256",
+        "checksum": "ccb46890377cad2cedc9952ed1fb5ec72d1a4cbb81eb27a8dc8948e3449a8ad0"
+      },
+      "language": "sql",
+      "contract": {
+        "alias_types": true,
+        "enforced": false
+      },
+      "access": "protected",
+      "config": {
+        "enabled": true,
+        "alias": null,
+        "database": null,
+        "schema": null,
+        "tags": [],
+        "meta": {},
+        "group": null,
+        "materialized": "table",
+        "incremental_strategy": null,
+        "batch_size": null,
+        "lookback": 1,
+        "begin": null,
+        "persist_docs": {},
+        "post-hook": [],
+        "pre-hook": [],
+        "quoting": {
+          "database": true,
+          "identifier": true,
+          "schema": true,
+          "snowflake_ignore_case": false
+        },
+        "column_types": {},
+        "full_refresh": null,
+        "unique_key": null,
+        "on_schema_change": null,
+        "on_configuration_change": "apply",
+        "on_error": null,
+        "grants": {},
+        "packages": [],
+        "docs": {
+          "show": true,
+          "node_color": null
+        },
+        "contract": {
+          "alias_types": true,
+          "enforced": false
+        },
+        "event_time": null,
+        "concurrent_batches": null,
+        "access": "protected",
+        "static_analysis": "baseline",
+        "freshness": null,
+        "latest_version_pointer": {
+          "enabled": null,
+          "alias": null
+        }
+      },
+      "version": 2,
+      "latest_version": 2,
+      "constraints": [],
+      "primary_key": []
+    },
+    "model.demo.stg_events": {
+      "resource_type": "model",
+      "unique_id": "model.demo.stg_events",
+      "database": "demo",
+      "schema": "main",
+      "name": "stg_events",
+      "package_name": "demo",
+      "fqn": [
+        "demo",
+        "stg_events"
+      ],
+      "path": "stg_events.sql",
+      "original_file_path": "models/stg_events.sql",
+      "patch_path": "demo://models/schema.yml",
+      "description": "Staging de eventos",
+      "tags": [
+        "staging"
+      ],
+      "classifiers": [],
+      "meta": {
+        "owner": "data"
+      },
+      "alias": "stg_events",
+      "relation_name": "\"demo\".\"main\".\"stg_events\"",
+      "compiled_path": "target/compiled/demo/models/stg_events.sql",
+      "columns": {
+        "id": {
+          "name": "id",
+          "data_type": "integer",
+          "description": "pk",
+          "constraints": [],
+          "meta": {},
+          "tags": [
+            "staging"
+          ],
+          "config": {}
+        },
+        "kind": {
+          "name": "kind",
+          "description": "tipo",
+          "constraints": [],
+          "meta": {},
+          "tags": [
+            "staging"
+          ],
+          "config": {}
+        }
+      },
+      "depends_on": {
+        "macros": [],
+        "nodes": [
+          "source.demo.raw.events"
+        ],
+        "nodes_with_ref_location": [
+          [
+            "source.demo.raw.events",
+            {
+              "line": 1,
+              "col": 22,
+              "index": 21,
+              "file": "models/stg_events.sql",
+              "expanded": null
+            }
+          ]
+        ]
+      },
+      "refs": [],
+      "sources": [
+        [
+          "raw",
+          "events"
+        ]
+      ],
+      "functions": [],
+      "raw_code": "select id, kind from {{ source('raw','events') }}",
+      "compiled": true,
+      "compiled_code": "select id, kind from \"demo\".\"main\".\"events\"",
+      "unrendered_config": {
+        "materialized": "view",
+        "meta": {
+          "owner": "data"
+        },
+        "tags": [
+          "staging"
+        ]
+      },
+      "metrics": [],
+      "checksum": {
+        "name": "sha256",
+        "checksum": "900f3492649bf546efe116b25352f564cff5944ea25f88eaa1ef14146d6b274d"
+      },
+      "language": "sql",
+      "contract": {
+        "alias_types": true,
+        "enforced": false
+      },
+      "access": "protected",
+      "config": {
+        "enabled": true,
+        "alias": null,
+        "database": null,
+        "schema": null,
+        "tags": [
+          "staging"
+        ],
+        "meta": {
+          "owner": "data"
+        },
+        "group": null,
+        "materialized": "view",
+        "incremental_strategy": null,
+        "batch_size": null,
+        "lookback": 1,
+        "begin": null,
+        "persist_docs": {},
+        "post-hook": [],
+        "pre-hook": [],
+        "quoting": {
+          "database": true,
+          "identifier": true,
+          "schema": true,
+          "snowflake_ignore_case": false
+        },
+        "column_types": {},
+        "full_refresh": null,
+        "unique_key": null,
+        "on_schema_change": null,
+        "on_configuration_change": "apply",
+        "on_error": null,
+        "grants": {},
+        "packages": [],
+        "docs": {
+          "show": true,
+          "node_color": null
+        },
+        "contract": {
+          "alias_types": true,
+          "enforced": false
+        },
+        "event_time": null,
+        "concurrent_batches": null,
+        "access": "protected",
+        "static_analysis": "baseline",
+        "freshness": null,
+        "latest_version_pointer": {
+          "enabled": null,
+          "alias": null
+        }
+      },
+      "version": null,
+      "latest_version": null,
+      "constraints": [],
+      "primary_key": []
+    },
+    "seed.demo.raw_users": {
+      "resource_type": "seed",
+      "unique_id": "seed.demo.raw_users",
+      "database": "demo",
+      "schema": "main",
+      "name": "raw_users",
+      "package_name": "demo",
+      "fqn": [
+        "demo",
+        "raw_users"
+      ],
+      "path": "raw_users.csv",
+      "original_file_path": "seeds/raw_users.csv",
+      "description": "",
+      "tags": [],
+      "classifiers": [],
+      "meta": {},
+      "alias": "raw_users",
+      "relation_name": "\"demo\".\"main\".\"raw_users\"",
+      "columns": {},
+      "depends_on": {
+        "macros": [],
+        "nodes": [],
+        "nodes_with_ref_location": []
+      },
+      "refs": [],
+      "sources": [],
+      "functions": [],
+      "raw_code": "",
+      "unrendered_config": {},
+      "metrics": [],
+      "checksum": {
+        "name": "sha256",
+        "checksum": "ec58621f24797889bf6b9713a98d18009ec827a696eff81c89bbcfade7a70767"
+      },
+      "contract": {
+        "alias_types": true,
+        "enforced": false
+      },
+      "config": {
+        "enabled": true,
+        "grants": {},
+        "post-hook": [],
+        "pre-hook": [],
+        "static_analysis": "baseline",
+        "quoting": {
+          "database": true,
+          "identifier": true,
+          "schema": true,
+          "snowflake_ignore_case": false
+        }
+      }
+    },
+    "test.demo.not_null_stg_events_id.10342be188": {
+      "resource_type": "test",
+      "unique_id": "test.demo.not_null_stg_events_id.10342be188",
+      "database": "demo",
+      "schema": "main_dbt_test__audit",
+      "name": "not_null_stg_events_id",
+      "package_name": "demo",
+      "fqn": [
+        "demo",
+        "not_null_stg_events_id"
+      ],
+      "path": "not_null_stg_events_id.sql",
+      "original_file_path": "models/schema.yml",
+      "description": "",
+      "tags": [],
+      "classifiers": [],
+      "meta": {},
+      "alias": "not_null_stg_events_id",
+      "compiled_path": "target/compiled/demo/target/generic_tests/not_null_stg_events_id.sql",
+      "columns": {},
+      "depends_on": {
+        "macros": [],
+        "nodes": [
+          "model.demo.stg_events"
+        ],
+        "nodes_with_ref_location": [
+          [
+            "model.demo.stg_events",
+            {
+              "line": 1,
+              "col": 61,
+              "index": 60,
+              "file": "generic_tests/not_null_stg_events_id.sql",
+              "expanded": null
+            }
+          ]
+        ]
+      },
+      "refs": [
+        {
+          "name": "stg_events",
+          "package": null,
+          "version": null
+        }
+      ],
+      "sources": [],
+      "functions": [],
+      "raw_code": "{{ test_not_null(**_dbt_generic_test_kwargs) }}",
+      "compiled": true,
+      "compiled_code": "\n    \n    \n\n\n\nselect id\nfrom \"demo\".\"main\".\"stg_events\"\nwhere id is null\n\n\n",
+      "unrendered_config": {},
+      "metrics": [],
+      "checksum": {
+        "name": "none",
+        "checksum": ""
+      },
+      "language": "sql",
+      "contract": {
+        "alias_types": true,
+        "enforced": false
+      },
+      "config": {
+        "alias": null,
+        "compute": null,
+        "database": null,
+        "schema": "dbt_test__audit",
+        "enabled": true,
+        "error_if": "!= 0",
+        "fail_calc": "count(*)",
+        "full_refresh": null,
+        "group": null,
+        "limit": null,
+        "meta": {},
+        "severity": "ERROR",
+        "store_failures": null,
+        "store_failures_as": null,
+        "sql_header": null,
+        "tags": [],
+        "warn_if": "!= 0",
+        "quoting": {
+          "database": true,
+          "identifier": true,
+          "schema": true,
+          "snowflake_ignore_case": false
+        },
+        "static_analysis": "baseline",
+        "where": null,
+        "materialized": "test"
+      },
+      "column_name": "id",
+      "attached_node": "model.demo.stg_events",
+      "test_metadata": {
+        "name": "not_null",
+        "kwargs": {
+          "column_name": "id",
+          "model": "{{ get_where_subquery(ref('stg_events')) }}"
+        }
+      },
+      "file_key_name": "models.stg_events",
+      "generated_sql_file": "target/generic_tests/not_null_stg_events_id.sql"
+    }
+  },
+  "sources": {
+    "source.demo.raw.events": {
+      "unique_id": "source.demo.raw.events",
+      "database": "demo",
+      "schema": "main",
+      "name": "events",
+      "package_name": "demo",
+      "fqn": [
+        "demo",
+        "raw",
+        "events"
+      ],
+      "path": "models/schema.yml",
+      "original_file_path": "models/schema.yml",
+      "description": "Eventos crudos",
+      "tags": [],
+      "classifiers": [],
+      "meta": {},
+      "relation_name": "\"demo\".\"main\".\"events\"",
+      "identifier": "events",
+      "source_name": "raw",
+      "columns": {
+        "id": {
+          "name": "id",
+          "description": "pk",
+          "constraints": [],
+          "meta": {},
+          "tags": [],
+          "config": {}
+        }
+      },
+      "config": {
+        "enabled": true,
+        "event_time": null,
+        "meta": {},
+        "freshness": {
+          "error_after": {
+            "count": null,
+            "period": null
+          },
+          "warn_after": {
+            "count": null,
+            "period": null
+          }
+        },
+        "tags": [],
+        "loaded_at_field": null,
+        "loaded_at_query": null,
+        "static_analysis": "baseline",
+        "schema_origin": "remote"
+      },
+      "source_description": "",
+      "unrendered_config": {
+        "loaded_at_field": null,
+        "loaded_at_query": null,
+        "meta": {},
+        "tags": []
+      },
+      "unrendered_schema": "main",
+      "loader": "",
+      "freshness": {
+        "error_after": {
+          "count": null,
+          "period": null
+        },
+        "warn_after": {
+          "count": null,
+          "period": null
+        }
+      },
+      "external": null,
+      "resource_type": "source"
+    }
+  },
+  "macros": {},
+  "unit_tests": {},
+  "docs": {},
+  "semantic_models": {},
+  "saved_queries": {},
+  "exposures": {},
+  "metrics": {},
+  "functions": {},
+  "child_map": {
+    "model.demo.mart.v1": [],
+    "model.demo.mart.v2": [],
+    "model.demo.stg_events": [
+      "model.demo.mart.v1",
+      "model.demo.mart.v2",
+      "test.demo.not_null_stg_events_id.10342be188"
+    ],
+    "seed.demo.raw_users": [
+      "model.demo.mart.v2"
+    ],
+    "source.demo.raw.events": [
+      "model.demo.stg_events"
+    ],
+    "test.demo.not_null_stg_events_id.10342be188": []
+  },
+  "parent_map": {
+    "model.demo.mart.v1": [
+      "model.demo.stg_events"
+    ],
+    "model.demo.mart.v2": [
+      "model.demo.stg_events",
+      "seed.demo.raw_users"
+    ],
+    "model.demo.stg_events": [
+      "source.demo.raw.events"
+    ],
+    "seed.demo.raw_users": [],
+    "source.demo.raw.events": [],
+    "test.demo.not_null_stg_events_id.10342be188": [
+      "model.demo.stg_events"
+    ]
+  },
+  "group_map": {},
+  "disabled": {},
+  "selectors": {},
+  "groups": {}
+}

@@ -108,3 +108,4 @@ verify-setup.js
 # NPM Distribution
 *.tgz
 packages/cli/web-app/
+packages/cli/lib/
