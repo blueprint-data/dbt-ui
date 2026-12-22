@@ -3,7 +3,8 @@
 import { execSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 // ESM-compatible __dirname
 const __filename = fileURLToPath(import.meta.url);
@@ -103,16 +104,22 @@ async function generate() {
     console.log(`📂 Output:   ${absOutput}`);
     console.log("");
 
-    try {
-        // Import and use the build function dynamically
-        const { buildFromManifest } = await import("../src/build.js");
+    const { buildFromManifest, openDb, setWasmPath } = await loadCore();
 
-        console.log("🔧 Processing manifest...");
-        await buildFromManifest(absManifest, absOutput);
-    } catch (error) {
-        // If the import fails (e.g., in npm package without src), use inline generator
-        console.log("🔧 Processing manifest (inline mode)...");
-        await generateInline(absManifest, absOutput);
+    console.log("🔧 Processing manifest...");
+    // Resolve the WASM next to the installed sql.js: the CLI runs from the user's dbt
+    // project, where core's cwd-based lookup would not find it.
+    setWasmPath(createRequire(import.meta.url).resolve("sql.js/dist/sql-wasm.wasm"));
+    await buildFromManifest(absManifest, absOutput);
+
+    const db = await openDb(absOutput);
+    try {
+        const counts = db.get(`SELECT
+            (SELECT count(*) FROM model WHERE resource_type = 'model') AS models,
+            (SELECT count(*) FROM model WHERE resource_type = 'source') AS sources`);
+        console.log(`   Found ${counts.models} models and ${counts.sources} sources`);
+    } finally {
+        db.close();
     }
 
     const copiedManifestPath = saveManifestCopy(absManifest, absOutput);
@@ -123,168 +130,17 @@ async function generate() {
     console.log("");
 }
 
-// Inline generator for when running from npm package
-async function generateInline(manifestPath, outputPath) {
-    // Dynamic import of sql.js
-    const initSqlJs = (await import("sql.js")).default;
-
-    // Initialize SQL.js
-    const SQL = await initSqlJs();
-    const db = new SQL.Database();
-
-    // Create schema
-    db.run(`
-        CREATE TABLE IF NOT EXISTS model (
-            unique_id TEXT PRIMARY KEY,
-            name TEXT NOT NULL,
-            resource_type TEXT,
-            package_name TEXT,
-            path TEXT,
-            database_name TEXT,
-            schema_name TEXT,
-            alias TEXT,
-            materialized TEXT,
-            description TEXT,
-            tags_json TEXT,
-            meta_json TEXT,
-            config_json TEXT,
-            raw_code TEXT,
-            compiled_code TEXT
-        );
-        
-        CREATE TABLE IF NOT EXISTS column_def (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            model_unique_id TEXT NOT NULL,
-            name TEXT NOT NULL,
-            description TEXT,
-            meta_json TEXT,
-            data_type TEXT,
-            FOREIGN KEY (model_unique_id) REFERENCES model(unique_id)
-        );
-        
-        CREATE TABLE IF NOT EXISTS edge (
-            src_unique_id TEXT NOT NULL,
-            dst_unique_id TEXT NOT NULL,
-            edge_type TEXT DEFAULT 'depends_on',
-            PRIMARY KEY (src_unique_id, dst_unique_id),
-            FOREIGN KEY (src_unique_id) REFERENCES model(unique_id),
-            FOREIGN KEY (dst_unique_id) REFERENCES model(unique_id)
-        );
-        
-        CREATE TABLE IF NOT EXISTS search_docs (
-            doc_type TEXT,
-            doc_id TEXT PRIMARY KEY,
-            model_unique_id TEXT,
-            name TEXT,
-            description TEXT,
-            tags TEXT,
-            schema_name TEXT,
-            package_name TEXT,
-            path TEXT
-        );
-        
-        CREATE INDEX IF NOT EXISTS idx_search_docs_name ON search_docs(name);
-        CREATE INDEX IF NOT EXISTS idx_search_docs_model ON search_docs(model_unique_id);
-    `);
-
-    // Read manifest
-    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
-    const nodes = Object.values(manifest.nodes || {});
-    const models = nodes.filter(n => n && n.resource_type === "model");
-
-    console.log(`   Found ${models.length} models`);
-
-    // Insert models
-    for (const model of models) {
-        const tags = Array.isArray(model.tags) ? JSON.stringify(model.tags) : null;
-        db.run(
-            `INSERT OR REPLACE INTO model (unique_id, name, resource_type, package_name, path, database_name, schema_name, alias, materialized, description, tags_json, meta_json, config_json, raw_code, compiled_code)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [
-                model.unique_id,
-                model.name,
-                model.resource_type,
-                model.package_name || null,
-                model.original_file_path || model.path || null,
-                model.database || null,
-                model.schema || null,
-                model.alias || null,
-                model.config?.materialized || null,
-                model.description || null,
-                tags,
-                model.meta ? JSON.stringify(model.meta) : null,
-                model.config ? JSON.stringify(model.config) : null,
-                typeof model.raw_code === "string" && model.raw_code.length > 0
-                    ? model.raw_code
-                    : typeof model.raw_sql === "string" && model.raw_sql.length > 0
-                        ? model.raw_sql
-                        : null,
-                typeof model.compiled_code === "string" && model.compiled_code.length > 0
-                    ? model.compiled_code
-                    : typeof model.compiled_sql === "string" && model.compiled_sql.length > 0
-                        ? model.compiled_sql
-                        : null,
-            ]
-        );
-
-        // Insert columns
-        const columns = model.columns || {};
-        for (const [colName, colDef] of Object.entries(columns)) {
-            const dt = colDef?.data_type;
-            db.run(
-                `INSERT INTO column_def (model_unique_id, name, description, meta_json, data_type) VALUES (?, ?, ?, ?, ?)`,
-                [
-                    model.unique_id,
-                    colName,
-                    colDef?.description || null,
-                    colDef?.meta ? JSON.stringify(colDef.meta) : null,
-                    typeof dt === "string" && dt.length > 0 ? dt : null,
-                ]
-            );
-        }
-
-        // Insert edges
-        const deps = model.depends_on?.nodes || [];
-        for (const dep of deps) {
-            if (typeof dep === "string") {
-                db.run(
-                    `INSERT OR IGNORE INTO edge (src_unique_id, dst_unique_id, edge_type) VALUES (?, ?, ?)`,
-                    [model.unique_id, dep, "depends_on"]
-                );
-            }
-        }
-
-        // Insert search docs
-        db.run(
-            `INSERT INTO search_docs (doc_type, doc_id, model_unique_id, name, description, tags, schema_name, package_name, path)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [
-                "model",
-                model.unique_id,
-                model.unique_id,
-                model.name || "",
-                model.description || "",
-                (model.tags || []).join(" "),
-                model.schema || "",
-                model.package_name || "",
-                model.original_file_path || model.path || "",
-            ]
+// lib/core.js is packages/core bundled by `build:cli-core`, so the CLI and the web app
+// share a single manifest -> SQLite implementation.
+async function loadCore() {
+    const corePath = path.resolve(__dirname, "../lib/core.js");
+    if (!fs.existsSync(corePath)) {
+        throw new CliError(
+            `CLI build not found at ${corePath}`,
+            `If you are working from the repository, run:\n  pnpm run build:cli-core\nOtherwise, reinstall @blueprint-data/dbt-ui.`
         );
     }
-
-    // Export to file
-    const data = db.export();
-    const buffer = Buffer.from(data);
-
-    // Ensure output directory exists
-    const outputDir = path.dirname(outputPath);
-    if (!fs.existsSync(outputDir)) {
-        fs.mkdirSync(outputDir, { recursive: true });
-    }
-
-    fs.writeFileSync(outputPath, buffer);
-    db.close();
-
+    return import(pathToFileURL(corePath).href);
 }
 
 function serve() {

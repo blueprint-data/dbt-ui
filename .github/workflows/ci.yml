@@ -34,6 +34,9 @@ jobs:
       - name: Setup WASM
         run: pnpm run setup:wasm
 
+      - name: Test CLI
+        run: pnpm run test:cli
+
       - name: Lint
         working-directory: apps/web/dbt-docs-redesign
         run: pnpm run lint

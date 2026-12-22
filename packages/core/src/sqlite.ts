@@ -3,6 +3,12 @@ import fs from "node:fs";
 import path from "node:path";
 
 let sqlPromise: Promise<initSqlJs.SqlJsStatic> | null = null;
+let wasmPathOverride: string | null = null;
+
+/** Use an explicit sql-wasm.wasm path instead of searching from process.cwd(). Call before opening a database. */
+export function setWasmPath(wasmPath: string): void {
+  wasmPathOverride = wasmPath;
+}
 
 function findWasmFile(file: string): string {
   // With Turbopack, require.resolve() returns virtual paths like [project]/...
@@ -91,6 +97,10 @@ async function getSql(): Promise<initSqlJs.SqlJsStatic> {
         // Browser: use public path
         if (typeof window !== 'undefined') {
           return `/${file}`;
+        }
+
+        if (wasmPathOverride) {
+          return wasmPathOverride;
         }
 
         // Node.js: search filesystem

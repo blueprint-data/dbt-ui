@@ -8,6 +8,7 @@
   },
   "files": [
     "bin",
+    "lib",
     "web-app",
     "node_modules"
   ],

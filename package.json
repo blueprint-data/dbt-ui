@@ -18,12 +18,15 @@
     "dev:take": "bash ./scripts/dev-take.sh",
     "build": "cd apps/web/dbt-docs-redesign && npm run build",
     "build:standalone": "cd apps/web/dbt-docs-redesign && npm run build:standalone",
+    "build:cli-core": "esbuild packages/core/src/index.ts --bundle --platform=node --format=esm --target=node22 --external:sql.js --outfile=packages/cli/lib/core.js",
+    "test:cli": "npm run build:cli-core && node --test packages/cli/test/*.test.mjs",
     "build:npm": "./scripts/build-npm.sh"
   },
   "devDependencies": {
     "@changesets/cli": "^2.29.8",
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^25.2.0",
+    "esbuild": "^0.27.2",
     "tsx": "^4.0.0",
     "typescript": "^5.0.0"
   }
