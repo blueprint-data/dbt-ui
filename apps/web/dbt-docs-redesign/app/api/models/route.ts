@@ -115,7 +115,7 @@ export async function GET(request: Request) {
       `SELECT unique_id, name, description, schema_name, package_name, materialized, resource_type, tags_json
        FROM model
        ${whereClause}
-       ORDER BY name
+       ORDER BY name, unique_id
        LIMIT ? OFFSET ?`,
       [...queryParams, limit, offset]
     ) as RawModelRow[];
