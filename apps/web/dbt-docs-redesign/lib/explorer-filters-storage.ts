@@ -22,9 +22,6 @@ const MATERIALIZATIONS: ReadonlySet<Materialization> = new Set([
   "incremental",
   "ephemeral",
   "source",
-  "semantic_model",
-  "metric",
-  "saved_query",
 ]);
 
 function isStringArray(x: unknown): x is string[] {

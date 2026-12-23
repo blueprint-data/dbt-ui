@@ -43,7 +43,8 @@ function buildFacets(db: any) {
     .map((r: { package_name: string }) => r.package_name);
 
   const materializations = db
-    .all("SELECT DISTINCT materialized FROM model WHERE materialized IS NOT NULL AND materialized != '' ORDER BY materialized")
+    .all(`SELECT DISTINCT materialized FROM model WHERE materialized IS NOT NULL AND materialized != ''
+          AND resource_type NOT IN ('semantic_model', 'metric', 'saved_query') ORDER BY materialized`)
     .map((r: { materialized: string }) => r.materialized as Materialization);
 
   const resource_types = db
