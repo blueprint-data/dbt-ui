@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/server/db";
-import type { ModelsResponse, ModelSummary, Materialization } from "@/lib/types";
+import type { ModelsResponse, ModelSummary, Materialization, ResourceType } from "@/lib/types";
 
 export const runtime = "nodejs";
 
@@ -46,6 +46,10 @@ function buildFacets(db: any) {
     .all("SELECT DISTINCT materialized FROM model WHERE materialized IS NOT NULL AND materialized != '' ORDER BY materialized")
     .map((r: { materialized: string }) => r.materialized as Materialization);
 
+  const resource_types = db
+    .all("SELECT DISTINCT resource_type FROM model WHERE resource_type IS NOT NULL ORDER BY resource_type")
+    .map((r: { resource_type: string }) => r.resource_type as ResourceType);
+
   const tagRows = db
     .all("SELECT tags_json FROM model WHERE tags_json IS NOT NULL") as { tags_json: string }[];
 
@@ -58,7 +62,7 @@ function buildFacets(db: any) {
 
   const tags = Array.from(tagsSet).sort((a, b) => a.localeCompare(b));
 
-  return { tags, schemas, packages, materializations } satisfies ModelsResponse["facets"];
+  return { tags, schemas, packages, materializations, resource_types } satisfies ModelsResponse["facets"];
 }
 
 export async function GET(request: Request) {

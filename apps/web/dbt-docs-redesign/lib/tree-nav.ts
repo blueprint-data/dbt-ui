@@ -1,4 +1,4 @@
-import type { TreeNode, TreeMode, FocusPath, ModelSummary } from "./types";
+import { isSemanticType, type TreeNode, type TreeMode, type FocusPath, type ModelSummary } from "./types";
 import { getMockModels } from "./mock-data";
 
 // Toggle this to switch between mock and real API
@@ -27,7 +27,9 @@ function buildProjectTree(models: ModelSummary[]): TreeNode[] {
     const packageNode = packageMap.get(packageName)!;
 
     // Create folder path based on schema (simplified - in real dbt it would be file path)
-    const folderPath = model.schema;
+    const folderPath = isSemanticType(model.resource_type)
+      ? `semantic layer / ${model.resource_type.replace("_", " ")}`
+      : model.schema;
     let folderNode = packageNode.children.find(
       (c) => c.type === "folder" && c.label === folderPath
     );

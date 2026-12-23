@@ -19,6 +19,7 @@ type RawModel = {
   config_json?: string | null;
   raw_code?: string | null;
   compiled_code?: string | null;
+  definition_json?: string | null;
 };
 
 function parseJson(json: string | null | undefined, defaultValue: any = null): any {
@@ -134,6 +135,7 @@ WHERE deleted_at IS NULL`
       })),
       raw_code: rawCode,
       compiled_code: compiledCode,
+      definition: parseJson(model.definition_json),
       code_fallback_used: {
         enabled: useCodeFallback,
         raw: useCodeFallback && !hasRawCode,

@@ -11,6 +11,9 @@ const RESOURCE_TYPES: ReadonlySet<ResourceType> = new Set([
   "seed",
   "snapshot",
   "source",
+  "semantic_model",
+  "metric",
+  "saved_query",
 ]);
 
 const MATERIALIZATIONS: ReadonlySet<Materialization> = new Set([
@@ -19,6 +22,9 @@ const MATERIALIZATIONS: ReadonlySet<Materialization> = new Set([
   "incremental",
   "ephemeral",
   "source",
+  "semantic_model",
+  "metric",
+  "saved_query",
 ]);
 
 function isStringArray(x: unknown): x is string[] {

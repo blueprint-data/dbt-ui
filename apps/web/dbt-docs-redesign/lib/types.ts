@@ -1,7 +1,13 @@
 // Core Types for dbt Docs Explorer
 
-export type ResourceType = "model" | "seed" | "snapshot" | "source";
-export type Materialization = "table" | "view" | "incremental" | "ephemeral" | "source";
+export type SemanticType = "semantic_model" | "metric" | "saved_query";
+export const SEMANTIC_TYPES: readonly SemanticType[] = ["semantic_model", "metric", "saved_query"];
+export function isSemanticType(type: string): type is SemanticType {
+  return (SEMANTIC_TYPES as readonly string[]).includes(type);
+}
+
+export type ResourceType = "model" | "seed" | "snapshot" | "source" | SemanticType;
+export type Materialization = "table" | "view" | "incremental" | "ephemeral" | "source" | SemanticType;
 
 export interface Column {
   name: string;
@@ -27,6 +33,7 @@ export interface ModelDetail extends ModelSummary {
   meta: Record<string, unknown>;
   raw_code?: string;
   compiled_code?: string;
+  definition?: Record<string, any> | null;
 }
 
 export interface Facets {
@@ -34,6 +41,7 @@ export interface Facets {
   schemas: string[];
   packages: string[];
   materializations: Materialization[];
+  resource_types?: ResourceType[];
 }
 
 export interface SearchResult {

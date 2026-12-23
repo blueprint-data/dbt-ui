@@ -22,6 +22,8 @@ import { LineageList } from "@/components/lineage-lists";
 import { CodeViewer } from "@/components/code-viewer";
 import { fetchModelById, fetchLineage } from "@/lib/api";
 import type { ModelDetail, ModelSummary } from "@/lib/types";
+import { isSemanticType } from "@/lib/types";
+import { SemanticDefinition } from "@/components/semantic-definition";
 import { cn } from "@/lib/utils";
 
 export default function ModelDetailPage() {
@@ -126,6 +128,8 @@ export default function ModelDetailPage() {
     );
   }
 
+  const semantic = isSemanticType(model.resource_type);
+
   // Combine model with lineage for graph view
   const allGraphModels = model ? [
     // Current model as ModelSummary
@@ -163,11 +167,11 @@ export default function ModelDetailPage() {
                     variant="secondary"
                     className="shrink-0 rounded-full border border-border bg-muted px-3 py-0.5 font-mono text-xs font-semibold text-muted-foreground"
                   >
-                    {model.schema}
+                    {semantic ? model.resource_type.replace("_", " ") : model.schema}
                   </Badge>
                 </div>
                 <p className="line-clamp-3 text-base text-muted-foreground [overflow-wrap:anywhere] [word-break:break-word] sm:text-lg sm:leading-relaxed max-w-3xl font-medium">
-                  {getDescriptionPreview(model.description, model.schema)}
+                  {getDescriptionPreview(model.description, semantic ? `A ${model.resource_type.replace("_", " ")} in ${model.package_name}.` : `A data model in the ${model.schema} schema.`)}
                 </p>
               </div>
               <Button
@@ -190,6 +194,7 @@ export default function ModelDetailPage() {
                 >
                   Overview
                 </TabsTrigger>
+                {!semantic && (
                 <TabsTrigger
                   value="columns"
                   className="rounded-none border-b-2 border-transparent data-[state=active]:border-sky-500 data-[state=active]:bg-transparent data-[state=active]:text-sky-600 dark:data-[state=active]:text-sky-400 text-muted-foreground py-4 px-0 text-xs font-bold uppercase tracking-widest transition-all hover:text-foreground whitespace-nowrap shrink-0"
@@ -197,6 +202,7 @@ export default function ModelDetailPage() {
                   Columns
                   <span className="ml-2 font-mono text-muted-foreground/60 font-normal">{(model.columns || []).length}</span>
                 </TabsTrigger>
+                )}
                 <TabsTrigger
                   value="lineage"
                   className="rounded-none border-b-2 border-transparent data-[state=active]:border-sky-500 data-[state=active]:bg-transparent data-[state=active]:text-sky-600 dark:data-[state=active]:text-sky-400 text-muted-foreground py-4 px-0 text-xs font-bold uppercase tracking-widest transition-all hover:text-foreground whitespace-nowrap shrink-0"
@@ -216,17 +222,19 @@ export default function ModelDetailPage() {
                     </span>
                   )}
                 </TabsTrigger>
+                {!semantic && (
                 <TabsTrigger
                   value="code"
                   className="rounded-none border-b-2 border-transparent data-[state=active]:border-sky-500 data-[state=active]:bg-transparent data-[state=active]:text-sky-600 dark:data-[state=active]:text-sky-400 text-muted-foreground py-4 px-0 text-xs font-bold uppercase tracking-widest transition-all hover:text-foreground whitespace-nowrap shrink-0"
                 >
                   Code
                 </TabsTrigger>
+                )}
               </TabsList>
 
               <div className="mt-8 w-full min-w-0">
                 <TabsContent value="overview" className="mt-0">
-                  <OverviewTab model={model} />
+                  <OverviewTab model={model} upstream={lineage.upstream} />
                 </TabsContent>
 
                 <TabsContent value="columns" className="mt-0">
@@ -288,7 +296,8 @@ export default function ModelDetailPage() {
   );
 }
 
-function OverviewTab({ model }: { model: ModelDetail }) {
+function OverviewTab({ model, upstream }: { model: ModelDetail; upstream: ModelSummary[] }) {
+  const semantic = isSemanticType(model.resource_type);
   return (
     <div className="space-y-12">
       {/* Description */}
@@ -301,10 +310,12 @@ function OverviewTab({ model }: { model: ModelDetail }) {
           <DescriptionContent description={model.description} />
         ) : (
           <p className="text-lg text-foreground leading-relaxed font-medium">
-            No description provided for this model asset.
+            No description provided.
           </p>
         )}
       </section>
+
+      {semantic && <SemanticDefinition model={model} upstream={upstream} />}
 
       {/* Details Grid */}
       <section>
@@ -314,9 +325,13 @@ function OverviewTab({ model }: { model: ModelDetail }) {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <DetailItem label="Path" value={model.path} mono />
-          <DetailItem label="Database" value={model.database} />
-          <DetailItem label="Schema" value={model.schema} />
-          <DetailItem label="Materialization" value={model.materialization} />
+          {!semantic && (
+            <>
+              <DetailItem label="Database" value={model.database} />
+              <DetailItem label="Schema" value={model.schema} />
+              <DetailItem label="Materialization" value={model.materialization} />
+            </>
+          )}
           <DetailItem label="Package" value={model.package_name} />
           <DetailItem label="Resource Type" value={model.resource_type} />
         </div>
@@ -373,9 +388,9 @@ type DescriptionBlock =
   | { type: "list"; items: string[] }
   | { type: "code"; language?: string; content: string };
 
-function getDescriptionPreview(description: string | null | undefined, schema: string) {
+function getDescriptionPreview(description: string | null | undefined, fallback: string) {
   if (!description?.trim()) {
-    return `A data model in the ${schema} schema.`;
+    return fallback;
   }
 
   const plainText = description
@@ -388,7 +403,7 @@ function getDescriptionPreview(description: string | null | undefined, schema: s
     .trim();
 
   if (!plainText) {
-    return `A data model in the ${schema} schema.`;
+    return fallback;
   }
 
   const sentenceMatch = plainText.match(/.*?[.!?](?:\s|$)/);
