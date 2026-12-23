@@ -4,8 +4,13 @@ import type { ModelDetail, ModelSummary } from "@/lib/types";
 
 type Field = { name: string; type?: string; agg?: string; expr?: string | null; description?: string | null };
 
+/** Manifest lists, without trusting that they are lists. */
+function list<T = any>(value: unknown): T[] {
+  return Array.isArray(value) ? value.filter((item) => item != null) : [];
+}
+
 function filterText(filter: any): string | null {
-  const parts = (filter?.where_filters ?? []).map((f: any) => f.where_sql_template).filter(Boolean);
+  const parts = list(filter?.where_filters).map((f) => f.where_sql_template).filter(Boolean);
   return parts.length ? parts.join(" AND ") : null;
 }
 
@@ -24,7 +29,7 @@ function windowText(w: any): string {
 /** Inputs that change what the formula means: filtered, shifted in time or renamed. */
 function inputNotes(def: Record<string, any>): string[] {
   const p = def.type_params ?? {};
-  const inputs: MetricInput[] = [p.measure, p.numerator, p.denominator, ...(p.metrics ?? [])].filter(Boolean);
+  const inputs: MetricInput[] = [p.measure, p.numerator, p.denominator, ...list(p.metrics)].filter(Boolean);
   return inputs.flatMap((input) => {
     const where = filterText(input.filter);
     const notes = [
@@ -44,12 +49,13 @@ function formula(def: Record<string, any>): string | null {
   const base = agg ? `${String(agg.agg).toUpperCase()}(${p.expr ?? "*"})` : p.measure?.name;
   switch (def.type) {
     case "ratio":
-      return `${p.numerator?.name} / ${p.denominator?.name}`;
+      return p.numerator?.name && p.denominator?.name ? `${p.numerator.name} / ${p.denominator.name}` : null;
     case "derived":
       return p.expr ?? null;
     case "cumulative": {
       const c = p.cumulative_type_params ?? {};
       const input = c.metric?.name ?? base;
+      if (!input) return null;
       const w = c.window ?? p.window;
       const grain = c.grain_to_date ?? p.grain_to_date;
       return `${input}${w ? ` over ${windowText(w)}` : grain ? ` to date by ${grain}` : ", all time"}`;
@@ -127,7 +133,14 @@ export function SemanticDefinition({ model, upstream }: { model: ModelDetail; up
   const query = def.query_params;
   const where = filterText(def.filter ?? query?.where);
   const timeDimension = agg?.agg_time_dimension ?? def.defaults?.agg_time_dimension;
-  const hasRows = def.label || def.type || text || where || timeDimension || agg || query;
+  const metrics = list<string>(query?.metrics);
+  const groupBy = list<string>(query?.group_by);
+  const hasRows =
+    def.label || def.type || text || inputs.length || agg?.semantic_model || timeDimension || where || metrics.length || groupBy.length;
+  const entities = list<Field>(def.entities);
+  const dimensions = list<Field>(def.dimensions);
+  const measures = list<Field>(def.measures);
+  if (!hasRows && !entities.length && !dimensions.length && !measures.length) return null;
 
   return (
     <section className="space-y-6">
@@ -135,7 +148,7 @@ export function SemanticDefinition({ model, upstream }: { model: ModelDetail; up
         <Sigma className="h-4 w-4 text-sky-500" />
         <h3 className="text-[10px] font-bold uppercase tracking-[0.2em] text-sky-600 dark:text-sky-400">Definition</h3>
       </div>
-      {hasRows && (
+      {Boolean(hasRows) && (
         <dl className="divide-y divide-border/60 rounded-xl border border-border bg-card">
           {def.label && <Row label="Label">{def.label}</Row>}
           {def.type && <Row label="Type">{def.type}</Row>}
@@ -150,13 +163,13 @@ export function SemanticDefinition({ model, upstream }: { model: ModelDetail; up
           {agg?.semantic_model && <Row label="Semantic model">{agg.semantic_model}</Row>}
           {timeDimension && <Row label="Time dimension">{timeDimension}</Row>}
           {where && <Row label="Filter">{where}</Row>}
-          {query?.metrics?.length > 0 && <Row label="Metrics"><LinkedFormula text={query.metrics.join(", ")} upstream={upstream} /></Row>}
-          {query?.group_by?.length > 0 && <Row label="Group by">{query.group_by.join(", ")}</Row>}
+          {metrics.length > 0 && <Row label="Metrics"><LinkedFormula text={metrics.join(", ")} upstream={upstream} /></Row>}
+          {groupBy.length > 0 && <Row label="Group by">{groupBy.join(", ")}</Row>}
         </dl>
       )}
-      <FieldTable title="Entities" fields={def.entities ?? []} />
-      <FieldTable title="Dimensions" fields={def.dimensions ?? []} />
-      <FieldTable title="Measures" fields={def.measures ?? []} />
+      <FieldTable title="Entities" fields={entities} />
+      <FieldTable title="Dimensions" fields={dimensions} />
+      <FieldTable title="Measures" fields={measures} />
     </section>
   );
 }
