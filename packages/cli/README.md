@@ -33,6 +33,7 @@ npx @blueprint-data/dbt-ui serve --db ./dbt_ui.sqlite
 
 - 🔍 **Global search** — command palette across all models and columns
 - 📊 **Interactive lineage graph** — canvas-based DAG with zoom and pan
+- 📐 **Semantic layer** — semantic models, metrics and saved queries, when your project defines them
 - 🌳 **Tree navigation** — explore by project structure or database/schema
 - 💻 **SQL code viewer** — syntax-highlighted raw and compiled SQL
 - 📋 **Column documentation** — descriptions and types per model
