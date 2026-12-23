@@ -65,19 +65,27 @@ function inputMetricNames(metric: DbtNode): string[] {
     return inputs.map((input) => input?.name).filter((name) => typeof name === "string");
 }
 
+/** True for conversion metrics (dbt v1) that read measures straight from a semantic model. */
+function readsMeasures(metric: DbtNode): boolean {
+    const c = (metric as unknown as Record<string, any>).type_params?.conversion_type_params;
+    return Boolean(c?.base_measure || c?.conversion_measure);
+}
+
 /**
  * dbt v1 lists the input metrics in `depends_on`; dbt v2 lists only the semantic model behind them.
  * Resolve the inputs by name so both versions give the same metric-to-metric lineage.
  */
-function metricDependencies(metric: DbtNode, metrics: DbtNode[]): string[] {
+function metricDependencies(metric: DbtNode, metricsByName: Map<string, DbtNode[]>): string[] {
     const declared = (metric.depends_on?.nodes ?? []).filter((id) => typeof id === "string");
-    const inputs = inputMetricNames(metric).flatMap((name) => {
-        const matches = metrics.filter((m) => m.name === name);
+    const names = inputMetricNames(metric);
+    const inputs = names.flatMap((name) => {
+        const matches = metricsByName.get(name) ?? [];
         const match = matches.find((m) => m.package_name === metric.package_name) ?? matches[0];
         return match ? [match.unique_id] : [];
     });
-    if (inputs.length === 0) return declared;
-    return [...new Set([...declared.filter((id) => !id.startsWith("semantic_model.")), ...inputs])];
+    // The semantic model is redundant only when the input metrics cover everything the metric reads.
+    const covered = names.length > 0 && inputs.length === names.length && !readsMeasures(metric);
+    return [...new Set([...declared.filter((id) => !covered || !id.startsWith("semantic_model.")), ...inputs])];
 }
 
 /** Semantic models, metrics and saved queries, shaped like the other nodes. */
@@ -87,7 +95,11 @@ function collectSemanticNodes(manifest: Manifest): DbtNode[] {
         ["metric", manifest.metrics],
         ["saved_query", manifest.saved_queries],
     ];
-    const metrics = Object.values(manifest.metrics ?? {}).filter((m) => m && typeof m.unique_id === "string");
+    const metricsByName = new Map<string, DbtNode[]>();
+    for (const m of Object.values(manifest.metrics ?? {})) {
+        if (!m || typeof m.unique_id !== "string") continue;
+        metricsByName.set(m.name, [...(metricsByName.get(m.name) ?? []), m]);
+    }
     return groups.flatMap(([resourceType, group]) =>
         Object.values(group ?? {})
             .filter((n) => n && typeof n.unique_id === "string")
@@ -103,7 +115,7 @@ function collectSemanticNodes(manifest: Manifest): DbtNode[] {
                     meta: meta as DbtNode["meta"],
                     columns: undefined,
                     depends_on:
-                        resourceType === "metric" ? { nodes: metricDependencies(n, metrics) } : n.depends_on,
+                        resourceType === "metric" ? { nodes: metricDependencies(n, metricsByName) } : n.depends_on,
                     definition: Object.fromEntries(
                         DEFINITION_KEYS.filter((k) => raw[k] != null).map((k) => [k, raw[k]])
                     ),

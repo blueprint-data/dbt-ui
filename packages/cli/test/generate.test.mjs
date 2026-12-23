@@ -110,6 +110,34 @@ test("links models, semantic models, metrics and saved queries", () => {
     assert.deepEqual(upstream("metric.demo.visit_to_buy"), ["metric.demo.buys", "metric.demo.total_visits"]);
 });
 
+test("keeps the semantic model when the input metrics do not cover the metric", async () => {
+    const manifest = JSON.parse(fs.readFileSync(semanticFixture, "utf8"));
+    const { metrics } = manifest;
+    metrics["metric.demo.revenue_per_visit"].type_params.denominator.name = "missing";
+    // Measure-based metrics, as dbt v1 writes them.
+    const measure = { name: "visits" };
+    metrics["metric.demo.revenue_7d"].type_params = { measure, cumulative_type_params: { metric: null } };
+    Object.assign(metrics["metric.demo.visit_to_buy"].type_params.conversion_type_params, {
+        base_metric: null,
+        base_measure: measure,
+    });
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dbt-ui-manifest-"));
+    projectDirs.push(dir);
+    const file = path.join(dir, "manifest.json");
+    fs.writeFileSync(file, JSON.stringify(manifest));
+
+    const partialDb = await generate(file);
+    const upstream = (id) =>
+        rows("SELECT src_unique_id FROM edge WHERE dst_unique_id = ? ORDER BY src_unique_id", [id], partialDb).flat();
+    try {
+        assert.deepEqual(upstream("metric.demo.revenue_per_visit"), ["metric.demo.revenue", "semantic_model.demo.visits"]);
+        assert.deepEqual(upstream("metric.demo.revenue_7d"), ["semantic_model.demo.visits"]);
+        assert.deepEqual(upstream("metric.demo.visit_to_buy"), ["metric.demo.buys", "semantic_model.demo.visits"]);
+    } finally {
+        partialDb.close();
+    }
+});
+
 test("keeps metric definitions and indexes metrics for search", () => {
     const [[definition]] = rows(
         "SELECT definition_json FROM model WHERE unique_id = ?",
