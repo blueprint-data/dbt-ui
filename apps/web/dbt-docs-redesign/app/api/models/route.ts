@@ -63,7 +63,7 @@ function buildFacets(db: any) {
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const limit = clampInt(url.searchParams.get("limit"), 20, 1, 200);
+  const limit = clampInt(url.searchParams.get("limit"), 20, 1, 1000);
   const offset = clampInt(url.searchParams.get("offset"), 0, 0, Number.MAX_SAFE_INTEGER);
   const filtersParam = url.searchParams.get("filters");
   let filters: any = null;
