@@ -69,7 +69,7 @@ import {
 import { cn } from "@/lib/utils";
 import {
   modelToSelectorString,
-  isSemanticSelector,
+  semanticSelectorType,
   resolveSelectToIds,
   resolveExcludeToDroppedIds,
   resolveSelectFocusModelId,
@@ -80,7 +80,7 @@ import type {
   ResourceType,
   LineageGraphEdge,
 } from "@/lib/types";
-import { isSemanticType } from "@/lib/types";
+import { isSemanticType, SEMANTIC_TYPES } from "@/lib/types";
 
 // ─── Constants ───────────────────────────────────────────
 
@@ -95,6 +95,11 @@ const GRAPH_RESOURCES: ResourceType[] = ["model", "seed", "snapshot", "source", 
 /** Metrics fan out from a few marts, so model graphs start without the semantic layer. */
 function defaultResources(showSemantic: boolean): Set<ResourceType> {
   return new Set(GRAPH_RESOURCES.filter((type) => showSemantic || !isSemanticType(type)));
+}
+
+/** Resource type from a dbt unique_id (`metric.package.name`), or an empty string. */
+function resourceTypeOf(uniqueId?: string | null): string {
+  return uniqueId?.split(".")[0] ?? "";
 }
 
 const MATERIALIZATION_COLORS: Record<string, string> = {
@@ -334,7 +339,7 @@ function LineageGraphInner({
 
   // Filters
   const [selectedResources, setSelectedResources] = useState<Set<ResourceType>>(
-    () => defaultResources(false)
+    () => defaultResources(isSemanticType(resourceTypeOf(selectedModelId)))
   );
   const [selectedPackages, setSelectedPackages] = useState<Set<string>>(
     new Set()
@@ -346,11 +351,16 @@ function LineageGraphInner({
   const [selectComboQuery, setSelectComboQuery] = useState("");
   const [excludeInput, setExcludeInput] = useState("");
 
-  const focusIsSemantic =
-    isSemanticType(selectedModelId?.split(".")[0] ?? "") || isSemanticSelector(selectExpression);
-  useEffect(() => {
-    setSelectedResources(defaultResources(focusIsSemantic));
-  }, [focusIsSemantic]);
+  // Focusing a semantic node that the Resources filter hides shows the semantic layer. This only
+  // adds types, so manual choices stay, and runs during render to lay the graph out once.
+  const focusType = semanticSelectorType(selectExpression) ?? resourceTypeOf(selectedModelId);
+  const [prevFocusType, setPrevFocusType] = useState(focusType);
+  if (focusType !== prevFocusType) {
+    setPrevFocusType(focusType);
+    if (isSemanticType(focusType) && !selectedResources.has(focusType)) {
+      setSelectedResources(new Set([...selectedResources, ...SEMANTIC_TYPES]));
+    }
+  }
   const applySelectDefaultRef = useRef(false);
   const prevLineageOpenRef = useRef(false);
 
