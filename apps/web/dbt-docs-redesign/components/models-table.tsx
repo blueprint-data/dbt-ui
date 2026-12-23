@@ -106,10 +106,10 @@ export function ModelsTable({ models, isInitialLoading, isRefreshing }: ModelsTa
               <th className="hidden min-w-0 text-left px-6 py-4 text-[10px] font-bold text-slate-500 dark:text-slate-200 uppercase tracking-[0.2em] lg:table-cell">
                 Package
               </th>
-              <th className="w-28 min-w-0 text-left px-6 py-4 text-[10px] font-bold text-slate-500 dark:text-slate-200 uppercase tracking-[0.2em]">
+              <th className="w-28 md:w-40 min-w-0 text-left px-6 py-4 text-[10px] font-bold text-slate-500 dark:text-slate-200 uppercase tracking-[0.2em]">
                 Mat.
               </th>
-              <th className="hidden min-w-0 max-w-96 w-96 text-left px-6 py-4 text-[10px] font-bold text-slate-500 dark:text-slate-200 uppercase tracking-[0.2em] xl:table-cell">
+              <th className="hidden min-w-0 max-w-84 w-84 text-left px-6 py-4 text-[10px] font-bold text-slate-500 dark:text-slate-200 uppercase tracking-[0.2em] xl:table-cell">
                 Description
               </th>
             </tr>
@@ -147,10 +147,10 @@ export function ModelsTable({ models, isInitialLoading, isRefreshing }: ModelsTa
                     materializationColors[model.materialization]
                   )}
                 >
-                  {model.materialization}
+                  {model.materialization.replace("_", " ")}
                 </Badge>
               </td>
-              <td className="hidden min-w-0 max-w-96 w-96 p-0 align-top xl:table-cell xl:overflow-x-hidden">
+              <td className="hidden min-w-0 max-w-84 w-84 p-0 align-top xl:table-cell xl:overflow-x-hidden">
                 {model.description ? (
                   <div className="box-border w-full min-w-0 max-w-full px-6 py-4">
                     <TooltipRoot>
