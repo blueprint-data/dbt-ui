@@ -221,7 +221,8 @@ export function initSchema(db: Db) {
       meta_json TEXT,
       config_json TEXT,
       raw_code TEXT,
-      compiled_code TEXT
+      compiled_code TEXT,
+      definition_json TEXT
     );
 
     CREATE TABLE IF NOT EXISTS column_def (
