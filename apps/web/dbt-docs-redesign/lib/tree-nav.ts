@@ -1,4 +1,4 @@
-import type { TreeNode, TreeMode, FocusPath, ModelSummary } from "./types";
+import { isSemanticType, type TreeNode, type TreeMode, type FocusPath, type ModelSummary, type ModelsResponse } from "./types";
 import { getMockModels } from "./mock-data";
 
 // Toggle this to switch between mock and real API
@@ -27,7 +27,9 @@ function buildProjectTree(models: ModelSummary[]): TreeNode[] {
     const packageNode = packageMap.get(packageName)!;
 
     // Create folder path based on schema (simplified - in real dbt it would be file path)
-    const folderPath = model.schema;
+    const folderPath = isSemanticType(model.resource_type)
+      ? `semantic layer / ${model.resource_type.replace("_", " ")}`
+      : model.schema;
     let folderNode = packageNode.children.find(
       (c) => c.type === "folder" && c.label === folderPath
     );
@@ -137,6 +139,18 @@ function buildDatabaseTree(models: ModelSummary[]): TreeNode[] {
   return [dbNode];
 }
 
+/** `/api/models` returns at most 1000 items per request, so read every page. */
+async function fetchEveryModel(): Promise<ModelSummary[]> {
+  const items: ModelSummary[] = [];
+  while (true) {
+    const response = await fetch(`/api/models?limit=1000&offset=${items.length}`);
+    if (!response.ok) throw new Error("Failed to fetch models");
+    const page: ModelsResponse = await response.json();
+    items.push(...page.items);
+    if (page.items.length === 0 || items.length >= page.total) return items;
+  }
+}
+
 // Get navigation tree
 export async function getNavTree(mode: TreeMode): Promise<TreeNode[]> {
   if (USE_MOCK_API) {
@@ -148,10 +162,7 @@ export async function getNavTree(mode: TreeMode): Promise<TreeNode[]> {
   }
 
   if (mode === "project") {
-    const response = await fetch(`/api/models?limit=1000&offset=0`);
-    if (!response.ok) throw new Error("Failed to fetch models for project tree");
-    const data = await response.json();
-    return buildProjectTree(data.items || []);
+    return buildProjectTree(await fetchEveryModel());
   }
 
   const dbResponse = await fetch(`/api/nav/database`);
@@ -286,10 +297,7 @@ export async function getAllModels(): Promise<ModelSummary[]> {
     return getMockModels();
   }
 
-  const response = await fetch("/api/models?limit=1000&offset=0");
-  if (!response.ok) throw new Error("Failed to fetch models");
-  const data = await response.json();
-  return data.items;
+  return fetchEveryModel();
 }
 
 export interface BreadcrumbSegment {

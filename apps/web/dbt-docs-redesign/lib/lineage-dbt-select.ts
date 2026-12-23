@@ -1,8 +1,19 @@
-import type { ModelSummary } from "@/lib/types";
+import { isSemanticType, type ModelSummary, type SemanticType } from "@/lib/types";
 
-/** `package_name.model` form for dbt-style selectors. */
+/**
+ * `package_name.model` form for dbt-style selectors. Semantic nodes take dbt's method prefix
+ * (`metric:package.name`), because a semantic model often shares its name with a model.
+ */
 export function modelToSelectorString(m: ModelSummary): string {
-  return `${m.package_name}.${m.name}`;
+  const fqn = `${m.package_name}.${m.name}`;
+  return isSemanticType(m.resource_type) ? `${m.resource_type}:${fqn}` : fqn;
+}
+
+/** `metric` for selectors such as `+metric:package.name+`, or `null` when no semantic method is used. */
+export function semanticSelectorType(expression: string): SemanticType | null {
+  const { core } = parseDbtGraphSelector(expression);
+  const method = core.slice(0, Math.max(core.indexOf(":"), 0));
+  return isSemanticType(method) ? method : null;
 }
 
 function normalizeToken(s: string): string {
@@ -16,10 +27,15 @@ export function findModelsBySelectorName(
 ): ModelSummary[] {
   const t = normalizeToken(token);
   if (!t) return [];
+  if (semanticSelectorType(t)) {
+    return models.filter(
+      (m) => modelToSelectorString(m) === t || `${m.resource_type}:${m.name}` === t
+    );
+  }
   if (t.includes(".")) {
     return models.filter((m) => modelToSelectorString(m) === t);
   }
-  return models.filter((m) => m.name === t);
+  return models.filter((m) => m.name === t && !isSemanticType(m.resource_type));
 }
 
 const TAG_PREFIX = "tag:";

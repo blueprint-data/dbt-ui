@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Facets, FiltersState, ResourceType } from "@/lib/types";
+import { isSemanticType, type Facets, type FiltersState, type ResourceType } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 interface ExplorerFiltersProps {
@@ -27,7 +27,7 @@ interface ExplorerFiltersProps {
   className?: string;
 }
 
-const RESOURCE_TYPES: ResourceType[] = ["model", "seed", "snapshot"];
+const RESOURCE_TYPES: ResourceType[] = ["model", "seed", "snapshot", "source", "semantic_model", "metric", "saved_query"];
 const ALL_VALUE = "__all__";
 
 export function ExplorerFilters({
@@ -92,9 +92,9 @@ export function ExplorerFilters({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={ALL_VALUE}>All types</SelectItem>
-            {RESOURCE_TYPES.map((t) => (
+            {RESOURCE_TYPES.filter((t) => !isSemanticType(t) || facets.resource_types?.includes(t)).map((t) => (
               <SelectItem key={t} value={t} className="capitalize">
-                {t}
+                {t.replace("_", " ")}
               </SelectItem>
             ))}
           </SelectContent>

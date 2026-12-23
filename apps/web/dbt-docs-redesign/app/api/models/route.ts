@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/server/db";
-import type { ModelsResponse, ModelSummary, Materialization } from "@/lib/types";
+import type { ModelsResponse, ModelSummary, Materialization, ResourceType } from "@/lib/types";
 
 export const runtime = "nodejs";
 
@@ -43,8 +43,13 @@ function buildFacets(db: any) {
     .map((r: { package_name: string }) => r.package_name);
 
   const materializations = db
-    .all("SELECT DISTINCT materialized FROM model WHERE materialized IS NOT NULL AND materialized != '' ORDER BY materialized")
+    .all(`SELECT DISTINCT materialized FROM model WHERE materialized IS NOT NULL AND materialized != ''
+          AND resource_type NOT IN ('semantic_model', 'metric', 'saved_query') ORDER BY materialized`)
     .map((r: { materialized: string }) => r.materialized as Materialization);
+
+  const resource_types = db
+    .all("SELECT DISTINCT resource_type FROM model WHERE resource_type IS NOT NULL ORDER BY resource_type")
+    .map((r: { resource_type: string }) => r.resource_type as ResourceType);
 
   const tagRows = db
     .all("SELECT tags_json FROM model WHERE tags_json IS NOT NULL") as { tags_json: string }[];
@@ -58,12 +63,12 @@ function buildFacets(db: any) {
 
   const tags = Array.from(tagsSet).sort((a, b) => a.localeCompare(b));
 
-  return { tags, schemas, packages, materializations } satisfies ModelsResponse["facets"];
+  return { tags, schemas, packages, materializations, resource_types } satisfies ModelsResponse["facets"];
 }
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const limit = clampInt(url.searchParams.get("limit"), 20, 1, 200);
+  const limit = clampInt(url.searchParams.get("limit"), 20, 1, 1000);
   const offset = clampInt(url.searchParams.get("offset"), 0, 0, Number.MAX_SAFE_INTEGER);
   const filtersParam = url.searchParams.get("filters");
   let filters: any = null;
@@ -111,7 +116,7 @@ export async function GET(request: Request) {
       `SELECT unique_id, name, description, schema_name, package_name, materialized, resource_type, tags_json
        FROM model
        ${whereClause}
-       ORDER BY name
+       ORDER BY name, unique_id
        LIMIT ? OFFSET ?`,
       [...queryParams, limit, offset]
     ) as RawModelRow[];

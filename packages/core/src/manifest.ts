@@ -3,6 +3,9 @@ export type JsonValue = string | number | boolean | null | JsonValue[] | { [key:
 export type Manifest = {
     nodes?: Record<string, DbtNode>;
     sources?: Record<string, DbtNode>;
+    semantic_models?: Record<string, DbtNode>;
+    metrics?: Record<string, DbtNode>;
+    saved_queries?: Record<string, DbtNode>;
     metadata?: Record<string, unknown>;
 };
 
@@ -29,4 +32,6 @@ export type DbtNode = {
         { description?: string; meta?: Record<string, JsonValue>; data_type?: string }
     >;
     depends_on?: { nodes?: string[] };
+    /** Semantic layer definition, set by core for semantic models, metrics and saved queries. */
+    definition?: Record<string, unknown>;
 };

@@ -11,6 +11,9 @@ const RESOURCE_TYPES: ReadonlySet<ResourceType> = new Set([
   "seed",
   "snapshot",
   "source",
+  "semantic_model",
+  "metric",
+  "saved_query",
 ]);
 
 const MATERIALIZATIONS: ReadonlySet<Materialization> = new Set([

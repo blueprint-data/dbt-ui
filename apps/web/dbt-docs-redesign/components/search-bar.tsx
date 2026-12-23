@@ -8,6 +8,7 @@ import { Search, X, FileCode, Columns3, ArrowRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { searchModels } from "@/lib/api";
 import type { SearchResult } from "@/lib/types";
+import { isSemanticType } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 interface SearchBarProps {
@@ -191,6 +192,11 @@ export function SearchBar({ className }: SearchBarProps) {
                         <div className="flex-1 min-w-0">
                           <div className={cn("font-bold text-sm truncate", selectedIndex === idx ? "text-sky-900 dark:text-sky-400" : "text-foreground")}>
                             {result.name}
+                            {isSemanticType(result.model_unique_id.split(".")[0]) && (
+                              <span className="ml-2 text-xs font-normal text-muted-foreground">
+                                {result.model_unique_id.split(".")[0].replace("_", " ")}
+                              </span>
+                            )}
                           </div>
                           {result.description && (
                             <div className="mt-0.5 min-w-0 max-w-full overflow-hidden text-xs text-muted-foreground [overflow-wrap:anywhere] [word-break:break-word] line-clamp-2 dark:text-slate-400">

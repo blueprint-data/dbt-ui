@@ -10,6 +10,7 @@ export async function GET() {
     const rows = db.all(
       `SELECT database_name, schema_name, unique_id, name
        FROM model
+       WHERE IFNULL(resource_type, '') NOT IN ('semantic_model', 'metric', 'saved_query')
        ORDER BY database_name, schema_name, name`
     ) as Array<{ database_name?: string | null; schema_name?: string | null; unique_id: string; name: string }>;
 

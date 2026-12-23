@@ -1,0 +1,990 @@
+{
+  "metadata": {
+    "dbt_schema_version": "https://schemas.getdbt.com/dbt/manifest/v12.json",
+    "dbt_version": "2.0.8",
+    "generated_at": "2026-12-23T13:26:49.900993Z",
+    "invocation_started_at": "2026-12-23T13:26:49.794270Z",
+    "env": {},
+    "project_name": "demo",
+    "user_id": null,
+    "send_anonymous_usage_stats": null,
+    "adapter_type": "duckdb",
+    "quoting": {
+      "database": true,
+      "identifier": true,
+      "schema": true
+    }
+  },
+  "nodes": {
+    "model.demo.visits": {
+      "resource_type": "model",
+      "unique_id": "model.demo.visits",
+      "database": "demo",
+      "schema": "main",
+      "name": "visits",
+      "package_name": "demo",
+      "fqn": [
+        "demo",
+        "visits"
+      ],
+      "path": "visits.sql",
+      "original_file_path": "models/visits.sql",
+      "patch_path": "demo://models/semantic.yml",
+      "description": "Visits by user",
+      "tags": [],
+      "classifiers": [],
+      "meta": {},
+      "alias": "visits",
+      "relation_name": "\"demo\".\"main\".\"visits\"",
+      "columns": {
+        "visit_id": {
+          "name": "visit_id",
+          "description": "",
+          "constraints": [],
+          "meta": {},
+          "tags": [],
+          "config": {},
+          "entity": {
+            "type": "primary",
+            "name": "visit"
+          }
+        },
+        "user_id": {
+          "name": "user_id",
+          "description": "",
+          "constraints": [],
+          "meta": {},
+          "tags": [],
+          "config": {},
+          "entity": {
+            "type": "foreign",
+            "name": "user"
+          }
+        },
+        "visited_at": {
+          "name": "visited_at",
+          "description": "",
+          "constraints": [],
+          "meta": {},
+          "tags": [],
+          "config": {},
+          "dimension": {
+            "type": "time",
+            "name": "visited_at"
+          },
+          "granularity": "day"
+        },
+        "channel": {
+          "name": "channel",
+          "description": "Where the visit came from",
+          "constraints": [],
+          "meta": {},
+          "tags": [],
+          "config": {},
+          "dimension": {
+            "type": "categorical",
+            "name": "channel",
+            "description": "Where the visit came from"
+          }
+        }
+      },
+      "depends_on": {
+        "macros": [],
+        "nodes": [],
+        "nodes_with_ref_location": []
+      },
+      "refs": [],
+      "sources": [],
+      "functions": [],
+      "raw_code": "{{ config(materialized='table') }}\nselect 1 as visit_id, 1 as user_id, date '2026-01-01' as visited_at, 'web' as channel, 10.0 as amount, true as is_paid",
+      "unrendered_config": {
+        "materialized": "table"
+      },
+      "metrics": [],
+      "checksum": {
+        "name": "sha256",
+        "checksum": "d83093774eed17f628c5f8e194d773c3381160949c90776ee760c0d8dfd002c0"
+      },
+      "language": "sql",
+      "contract": {
+        "alias_types": true,
+        "enforced": false
+      },
+      "access": "protected",
+      "config": {
+        "enabled": true,
+        "alias": null,
+        "database": null,
+        "schema": null,
+        "tags": [],
+        "meta": {},
+        "group": null,
+        "materialized": "table",
+        "incremental_strategy": null,
+        "batch_size": null,
+        "lookback": 1,
+        "begin": null,
+        "persist_docs": {},
+        "post-hook": [],
+        "pre-hook": [],
+        "quoting": {
+          "database": true,
+          "identifier": true,
+          "schema": true,
+          "snowflake_ignore_case": false
+        },
+        "column_types": {},
+        "full_refresh": null,
+        "unique_key": null,
+        "on_schema_change": null,
+        "on_configuration_change": "apply",
+        "on_error": null,
+        "grants": {},
+        "packages": [],
+        "docs": {
+          "show": true,
+          "node_color": null
+        },
+        "contract": {
+          "alias_types": true,
+          "enforced": false
+        },
+        "event_time": null,
+        "concurrent_batches": null,
+        "access": "protected",
+        "static_analysis": "baseline",
+        "freshness": null,
+        "latest_version_pointer": {
+          "enabled": null,
+          "alias": null
+        }
+      },
+      "version": null,
+      "latest_version": null,
+      "constraints": [],
+      "primary_key": []
+    }
+  },
+  "sources": {},
+  "semantic_models": {
+    "semantic_model.demo.visits": {
+      "unique_id": "semantic_model.demo.visits",
+      "name": "visits",
+      "package_name": "demo",
+      "fqn": [
+        "demo",
+        "visits"
+      ],
+      "path": "semantic.yml",
+      "original_file_path": "models/semantic.yml",
+      "description": "Visits by user",
+      "tags": [],
+      "classifiers": [],
+      "meta": {},
+      "depends_on": {
+        "macros": [],
+        "nodes": [
+          "model.demo.visits"
+        ],
+        "nodes_with_ref_location": [
+          [
+            "model.demo.visits",
+            {
+              "line": 0,
+              "col": 0,
+              "index": 0,
+              "file": "",
+              "expanded": null
+            }
+          ]
+        ]
+      },
+      "refs": [
+        {
+          "name": "visits",
+          "package": null,
+          "version": null
+        }
+      ],
+      "unrendered_config": {
+        "enabled": true
+      },
+      "created_at": 1798032409.0,
+      "model": "ref('visits')",
+      "node_relation": {
+        "alias": "visits",
+        "schema_name": "main",
+        "database": "demo",
+        "relation_name": "\"demo\".\"main\".\"visits\""
+      },
+      "label": null,
+      "defaults": {
+        "agg_time_dimension": "visited_at"
+      },
+      "entities": [
+        {
+          "name": "visit",
+          "type": "primary",
+          "description": "",
+          "label": null,
+          "role": null,
+          "expr": "visit_id",
+          "config": {
+            "meta": {}
+          },
+          "metadata": null
+        },
+        {
+          "name": "user",
+          "type": "foreign",
+          "description": "",
+          "label": null,
+          "role": null,
+          "expr": "user_id",
+          "config": {
+            "meta": {}
+          },
+          "metadata": null
+        }
+      ],
+      "measures": [
+        {
+          "name": "total_visits",
+          "agg": "count",
+          "description": "All visits",
+          "label": "Visits",
+          "create_metric": true,
+          "expr": "visit_id",
+          "agg_params": null,
+          "non_additive_dimension": null,
+          "agg_time_dimension": "visited_at",
+          "config": {
+            "meta": {
+              "owner": "data"
+            }
+          }
+        },
+        {
+          "name": "buys",
+          "agg": "sum",
+          "description": null,
+          "label": "Buys",
+          "create_metric": true,
+          "expr": "case when is_paid then 1 else 0 end",
+          "agg_params": null,
+          "non_additive_dimension": null,
+          "agg_time_dimension": "visited_at",
+          "config": null
+        },
+        {
+          "name": "revenue",
+          "agg": "sum",
+          "description": "Paid amount",
+          "label": "Revenue",
+          "create_metric": true,
+          "expr": "amount",
+          "agg_params": null,
+          "non_additive_dimension": null,
+          "agg_time_dimension": "visited_at",
+          "config": null
+        },
+        {
+          "name": "revenue_per_visit",
+          "agg": "sum",
+          "description": null,
+          "label": "Revenue per visit",
+          "create_metric": true,
+          "expr": null,
+          "agg_params": null,
+          "non_additive_dimension": null,
+          "agg_time_dimension": "visited_at",
+          "config": null
+        },
+        {
+          "name": "revenue_growth",
+          "agg": "sum",
+          "description": null,
+          "label": "Revenue growth",
+          "create_metric": true,
+          "expr": "revenue - revenue_last_week",
+          "agg_params": null,
+          "non_additive_dimension": null,
+          "agg_time_dimension": "visited_at",
+          "config": null
+        },
+        {
+          "name": "revenue_7d",
+          "agg": "sum",
+          "description": null,
+          "label": "Revenue 7d",
+          "create_metric": true,
+          "expr": null,
+          "agg_params": null,
+          "non_additive_dimension": null,
+          "agg_time_dimension": "visited_at",
+          "config": null
+        },
+        {
+          "name": "visit_to_buy",
+          "agg": "sum",
+          "description": null,
+          "label": "Visit to buy",
+          "create_metric": true,
+          "expr": null,
+          "agg_params": null,
+          "non_additive_dimension": null,
+          "agg_time_dimension": "visited_at",
+          "config": null
+        }
+      ],
+      "dimensions": [
+        {
+          "name": "visited_at",
+          "type": "time",
+          "description": null,
+          "label": null,
+          "is_partition": false,
+          "type_params": {
+            "time_granularity": "day",
+            "validity_params": null
+          },
+          "expr": "visited_at",
+          "metadata": null,
+          "config": null
+        },
+        {
+          "name": "channel",
+          "type": "categorical",
+          "description": "Where the visit came from",
+          "label": null,
+          "is_partition": false,
+          "type_params": null,
+          "expr": "channel",
+          "metadata": null,
+          "config": null
+        }
+      ],
+      "metadata": null,
+      "primary_entity": null,
+      "group": null,
+      "config": {
+        "enabled": true,
+        "meta": {},
+        "group": null
+      },
+      "resource_type": "semantic_model"
+    }
+  },
+  "metrics": {
+    "metric.demo.buys": {
+      "unique_id": "metric.demo.buys",
+      "name": "buys",
+      "package_name": "demo",
+      "fqn": [
+        "demo",
+        "buys"
+      ],
+      "path": "semantic.yml",
+      "original_file_path": "models/semantic.yml",
+      "description": "",
+      "tags": [],
+      "classifiers": [],
+      "meta": {},
+      "depends_on": {
+        "macros": [],
+        "nodes": [
+          "semantic_model.demo.visits"
+        ],
+        "nodes_with_ref_location": []
+      },
+      "refs": [],
+      "sources": [],
+      "unrendered_config": {},
+      "created_at": 1798032409.0,
+      "label": "Buys",
+      "type": "simple",
+      "type_params": {
+        "measure": null,
+        "input_measures": [],
+        "numerator": null,
+        "denominator": null,
+        "expr": "case when is_paid then 1 else 0 end",
+        "window": null,
+        "grain_to_date": null,
+        "metrics": null,
+        "conversion_type_params": null,
+        "cumulative_type_params": null,
+        "join_to_timespine": false,
+        "fill_nulls_with": null,
+        "is_private": false,
+        "metric_aggregation_params": {
+          "semantic_model": "visits",
+          "agg": "sum",
+          "agg_params": {
+            "percentile": null,
+            "use_discrete_percentile": false,
+            "use_approximate_percentile": false
+          },
+          "agg_time_dimension": "visited_at",
+          "non_additive_dimension": null,
+          "expr": "case when is_paid then 1 else 0 end"
+        }
+      },
+      "filter": null,
+      "metadata": null,
+      "time_granularity": null,
+      "group": null,
+      "config": {
+        "enabled": true,
+        "meta": {},
+        "group": null
+      },
+      "metrics": [],
+      "resource_type": "metric"
+    },
+    "metric.demo.revenue": {
+      "unique_id": "metric.demo.revenue",
+      "name": "revenue",
+      "package_name": "demo",
+      "fqn": [
+        "demo",
+        "revenue"
+      ],
+      "path": "semantic.yml",
+      "original_file_path": "models/semantic.yml",
+      "description": "Paid amount",
+      "tags": [],
+      "classifiers": [],
+      "meta": {},
+      "depends_on": {
+        "macros": [],
+        "nodes": [
+          "semantic_model.demo.visits"
+        ],
+        "nodes_with_ref_location": []
+      },
+      "refs": [],
+      "sources": [],
+      "unrendered_config": {},
+      "created_at": 1798032409.0,
+      "label": "Revenue",
+      "type": "simple",
+      "type_params": {
+        "measure": null,
+        "input_measures": [],
+        "numerator": null,
+        "denominator": null,
+        "expr": "amount",
+        "window": null,
+        "grain_to_date": null,
+        "metrics": null,
+        "conversion_type_params": null,
+        "cumulative_type_params": null,
+        "join_to_timespine": false,
+        "fill_nulls_with": null,
+        "is_private": false,
+        "metric_aggregation_params": {
+          "semantic_model": "visits",
+          "agg": "sum",
+          "agg_params": {
+            "percentile": null,
+            "use_discrete_percentile": false,
+            "use_approximate_percentile": false
+          },
+          "agg_time_dimension": "visited_at",
+          "non_additive_dimension": null,
+          "expr": "amount"
+        }
+      },
+      "filter": {
+        "where_filters": [
+          {
+            "where_sql_template": "{{ Dimension('visit__channel') }} = 'web'"
+          }
+        ]
+      },
+      "metadata": null,
+      "time_granularity": null,
+      "group": null,
+      "config": {
+        "enabled": true,
+        "meta": {},
+        "group": null
+      },
+      "metrics": [],
+      "resource_type": "metric"
+    },
+    "metric.demo.revenue_7d": {
+      "unique_id": "metric.demo.revenue_7d",
+      "name": "revenue_7d",
+      "package_name": "demo",
+      "fqn": [
+        "demo",
+        "revenue_7d"
+      ],
+      "path": "semantic.yml",
+      "original_file_path": "models/semantic.yml",
+      "description": "",
+      "tags": [],
+      "classifiers": [],
+      "meta": {},
+      "depends_on": {
+        "macros": [],
+        "nodes": [
+          "semantic_model.demo.visits"
+        ],
+        "nodes_with_ref_location": []
+      },
+      "refs": [],
+      "sources": [],
+      "unrendered_config": {},
+      "created_at": 1798032409.0,
+      "label": "Revenue 7d",
+      "type": "cumulative",
+      "type_params": {
+        "measure": null,
+        "input_measures": [],
+        "numerator": null,
+        "denominator": null,
+        "expr": null,
+        "window": {
+          "count": 7,
+          "granularity": "day"
+        },
+        "grain_to_date": null,
+        "metrics": null,
+        "conversion_type_params": null,
+        "cumulative_type_params": {
+          "window": {
+            "count": 7,
+            "granularity": "day"
+          },
+          "grain_to_date": null,
+          "period_agg": "first",
+          "metric": {
+            "name": "revenue",
+            "filter": null,
+            "alias": null,
+            "offset_window": null,
+            "offset_to_grain": null
+          }
+        },
+        "join_to_timespine": false,
+        "fill_nulls_with": null,
+        "is_private": false,
+        "metric_aggregation_params": null
+      },
+      "filter": null,
+      "metadata": null,
+      "time_granularity": null,
+      "group": null,
+      "config": {
+        "enabled": true,
+        "meta": {},
+        "group": null
+      },
+      "metrics": [],
+      "resource_type": "metric"
+    },
+    "metric.demo.revenue_growth": {
+      "unique_id": "metric.demo.revenue_growth",
+      "name": "revenue_growth",
+      "package_name": "demo",
+      "fqn": [
+        "demo",
+        "revenue_growth"
+      ],
+      "path": "semantic.yml",
+      "original_file_path": "models/semantic.yml",
+      "description": "",
+      "tags": [],
+      "classifiers": [],
+      "meta": {},
+      "depends_on": {
+        "macros": [],
+        "nodes": [
+          "semantic_model.demo.visits"
+        ],
+        "nodes_with_ref_location": []
+      },
+      "refs": [],
+      "sources": [],
+      "unrendered_config": {},
+      "created_at": 1798032409.0,
+      "label": "Revenue growth",
+      "type": "derived",
+      "type_params": {
+        "measure": null,
+        "input_measures": [
+          {
+            "name": "revenue",
+            "filter": null,
+            "alias": null,
+            "join_to_timespine": false,
+            "fill_nulls_with": null
+          },
+          {
+            "name": "revenue",
+            "filter": null,
+            "alias": "revenue_last_week",
+            "join_to_timespine": false,
+            "fill_nulls_with": null
+          }
+        ],
+        "numerator": null,
+        "denominator": null,
+        "expr": "revenue - revenue_last_week",
+        "window": null,
+        "grain_to_date": null,
+        "metrics": [
+          {
+            "name": "revenue",
+            "filter": null,
+            "alias": null,
+            "offset_window": null,
+            "offset_to_grain": null
+          },
+          {
+            "name": "revenue",
+            "filter": null,
+            "alias": "revenue_last_week",
+            "offset_window": {
+              "count": 7,
+              "granularity": "day"
+            },
+            "offset_to_grain": null
+          }
+        ],
+        "conversion_type_params": null,
+        "cumulative_type_params": null,
+        "join_to_timespine": false,
+        "fill_nulls_with": null,
+        "is_private": false,
+        "metric_aggregation_params": null
+      },
+      "filter": null,
+      "metadata": null,
+      "time_granularity": null,
+      "group": null,
+      "config": {
+        "enabled": true,
+        "meta": {},
+        "group": null
+      },
+      "metrics": [],
+      "resource_type": "metric"
+    },
+    "metric.demo.revenue_per_visit": {
+      "unique_id": "metric.demo.revenue_per_visit",
+      "name": "revenue_per_visit",
+      "package_name": "demo",
+      "fqn": [
+        "demo",
+        "revenue_per_visit"
+      ],
+      "path": "semantic.yml",
+      "original_file_path": "models/semantic.yml",
+      "description": "",
+      "tags": [],
+      "classifiers": [],
+      "meta": {},
+      "depends_on": {
+        "macros": [],
+        "nodes": [
+          "semantic_model.demo.visits"
+        ],
+        "nodes_with_ref_location": []
+      },
+      "refs": [],
+      "sources": [],
+      "unrendered_config": {},
+      "created_at": 1798032409.0,
+      "label": "Revenue per visit",
+      "type": "ratio",
+      "type_params": {
+        "measure": null,
+        "input_measures": [
+          {
+            "name": "revenue",
+            "filter": {
+              "where_filters": [
+                {
+                  "where_sql_template": "{{ Dimension('visit__channel') }} = 'app'"
+                }
+              ]
+            },
+            "alias": null,
+            "join_to_timespine": false,
+            "fill_nulls_with": null
+          },
+          {
+            "name": "total_visits",
+            "filter": null,
+            "alias": null,
+            "join_to_timespine": false,
+            "fill_nulls_with": null
+          }
+        ],
+        "numerator": {
+          "name": "revenue",
+          "filter": {
+            "where_filters": [
+              {
+                "where_sql_template": "{{ Dimension('visit__channel') }} = 'app'"
+              }
+            ]
+          },
+          "alias": null,
+          "offset_window": null,
+          "offset_to_grain": null
+        },
+        "denominator": {
+          "name": "total_visits",
+          "filter": null,
+          "alias": null,
+          "offset_window": null,
+          "offset_to_grain": null
+        },
+        "expr": null,
+        "window": null,
+        "grain_to_date": null,
+        "metrics": null,
+        "conversion_type_params": null,
+        "cumulative_type_params": null,
+        "join_to_timespine": false,
+        "fill_nulls_with": null,
+        "is_private": false,
+        "metric_aggregation_params": null
+      },
+      "filter": null,
+      "metadata": null,
+      "time_granularity": null,
+      "group": null,
+      "config": {
+        "enabled": true,
+        "meta": {},
+        "group": null
+      },
+      "metrics": [],
+      "resource_type": "metric"
+    },
+    "metric.demo.total_visits": {
+      "unique_id": "metric.demo.total_visits",
+      "name": "total_visits",
+      "package_name": "demo",
+      "fqn": [
+        "demo",
+        "total_visits"
+      ],
+      "path": "semantic.yml",
+      "original_file_path": "models/semantic.yml",
+      "description": "All visits",
+      "tags": [],
+      "classifiers": [],
+      "meta": {
+        "owner": "data"
+      },
+      "depends_on": {
+        "macros": [],
+        "nodes": [
+          "semantic_model.demo.visits"
+        ],
+        "nodes_with_ref_location": []
+      },
+      "refs": [],
+      "sources": [],
+      "unrendered_config": {
+        "meta": {
+          "owner": "data"
+        }
+      },
+      "created_at": 1798032409.0,
+      "label": "Visits",
+      "type": "simple",
+      "type_params": {
+        "measure": null,
+        "input_measures": [],
+        "numerator": null,
+        "denominator": null,
+        "expr": "visit_id",
+        "window": null,
+        "grain_to_date": null,
+        "metrics": null,
+        "conversion_type_params": null,
+        "cumulative_type_params": null,
+        "join_to_timespine": false,
+        "fill_nulls_with": null,
+        "is_private": false,
+        "metric_aggregation_params": {
+          "semantic_model": "visits",
+          "agg": "count",
+          "agg_params": {
+            "percentile": null,
+            "use_discrete_percentile": false,
+            "use_approximate_percentile": false
+          },
+          "agg_time_dimension": "visited_at",
+          "non_additive_dimension": null,
+          "expr": "visit_id"
+        }
+      },
+      "filter": null,
+      "metadata": null,
+      "time_granularity": null,
+      "group": null,
+      "config": {
+        "enabled": true,
+        "meta": {
+          "owner": "data"
+        },
+        "group": null
+      },
+      "metrics": [],
+      "resource_type": "metric"
+    },
+    "metric.demo.visit_to_buy": {
+      "unique_id": "metric.demo.visit_to_buy",
+      "name": "visit_to_buy",
+      "package_name": "demo",
+      "fqn": [
+        "demo",
+        "visit_to_buy"
+      ],
+      "path": "semantic.yml",
+      "original_file_path": "models/semantic.yml",
+      "description": "",
+      "tags": [],
+      "classifiers": [],
+      "meta": {},
+      "depends_on": {
+        "macros": [],
+        "nodes": [
+          "semantic_model.demo.visits"
+        ],
+        "nodes_with_ref_location": []
+      },
+      "refs": [],
+      "sources": [],
+      "unrendered_config": {},
+      "created_at": 1798032409.0,
+      "label": "Visit to buy",
+      "type": "conversion",
+      "type_params": {
+        "measure": null,
+        "input_measures": [],
+        "numerator": null,
+        "denominator": null,
+        "expr": null,
+        "window": {
+          "count": 7,
+          "granularity": "day"
+        },
+        "grain_to_date": null,
+        "metrics": null,
+        "conversion_type_params": {
+          "base_measure": null,
+          "base_metric": {
+            "name": "total_visits",
+            "filter": null,
+            "alias": null,
+            "offset_window": null,
+            "offset_to_grain": null
+          },
+          "conversion_measure": null,
+          "conversion_metric": {
+            "name": "buys",
+            "filter": null,
+            "alias": null,
+            "offset_window": null,
+            "offset_to_grain": null
+          },
+          "entity": "user",
+          "calculation": "conversion_rate",
+          "window": {
+            "count": 7,
+            "granularity": "day"
+          },
+          "constant_properties": null
+        },
+        "cumulative_type_params": null,
+        "join_to_timespine": false,
+        "fill_nulls_with": null,
+        "is_private": false,
+        "metric_aggregation_params": null
+      },
+      "filter": null,
+      "metadata": null,
+      "time_granularity": null,
+      "group": null,
+      "config": {
+        "enabled": true,
+        "meta": {},
+        "group": null
+      },
+      "metrics": [],
+      "resource_type": "metric"
+    }
+  },
+  "saved_queries": {
+    "saved_query.demo.weekly_revenue": {
+      "unique_id": "saved_query.demo.weekly_revenue",
+      "name": "weekly_revenue",
+      "package_name": "demo",
+      "fqn": [
+        "demo",
+        "weekly_revenue"
+      ],
+      "path": "semantic.yml",
+      "original_file_path": "models/semantic.yml",
+      "description": "Weekly revenue",
+      "tags": [],
+      "classifiers": [],
+      "meta": {},
+      "depends_on": {
+        "macros": [],
+        "nodes": [
+          "metric.demo.revenue",
+          "metric.demo.revenue_per_visit"
+        ],
+        "nodes_with_ref_location": []
+      },
+      "refs": [],
+      "unrendered_config": {},
+      "created_at": 1798032409.0,
+      "query_params": {
+        "metrics": [
+          "revenue",
+          "revenue_per_visit"
+        ],
+        "group_by": [
+          "TimeDimension('visit__visited_at', 'week')"
+        ],
+        "where": {
+          "where_filters": [
+            {
+              "where_sql_template": "{{ Dimension('visit__channel') }} = 'web'"
+            }
+          ]
+        },
+        "order_by": [],
+        "limit": null
+      },
+      "exports": [],
+      "label": null,
+      "metadata": null,
+      "group": null,
+      "config": {
+        "cache": {
+          "enabled": false
+        },
+        "enabled": true,
+        "export_as": null,
+        "schema": null,
+        "group": null,
+        "meta": {},
+        "tags": []
+      },
+      "resource_type": "saved_query"
+    }
+  }
+}

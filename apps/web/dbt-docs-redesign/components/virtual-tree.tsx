@@ -22,6 +22,10 @@ const materializationColors: Record<Materialization, string> = {
   view: "text-blue-500",
   incremental: "text-indigo-500",
   ephemeral: "text-violet-500",
+  source: "text-orange-500",
+  semantic_model: "text-purple-500",
+  metric: "text-rose-500",
+  saved_query: "text-teal-500",
 };
 
 interface VirtualTreeProps {

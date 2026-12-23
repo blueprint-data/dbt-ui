@@ -18,6 +18,9 @@ const materializationColors: Record<string, string> = {
   view: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
   incremental: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20",
   ephemeral: "bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20",
+  semantic_model: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20",
+  metric: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
+  saved_query: "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20",
 };
 
 export function LineageList({ models, direction, isLoading }: LineageListProps) {
@@ -58,7 +61,7 @@ export function LineageList({ models, direction, isLoading }: LineageListProps) 
     <div className="w-full min-w-0 space-y-4">
       <div className="flex items-center justify-between">
         <div className="text-[10px] uppercase tracking-[0.2em] font-bold text-muted-foreground">
-          {label} Models
+          {label}
         </div>
         <Badge variant="outline" className="text-[10px] font-mono border-border text-muted-foreground bg-card shadow-sm">
           {models.length}
@@ -88,7 +91,7 @@ export function LineageList({ models, direction, isLoading }: LineageListProps) 
                     materializationColors[model.materialization]
                   )}
                 >
-                  {model.materialization}
+                  {model.materialization.replace("_", " ")}
                 </Badge>
               </div>
             </div>
