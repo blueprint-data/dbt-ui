@@ -10,7 +10,7 @@ import {
   readPersistedExplorerFilters,
   writePersistedExplorerFilters,
 } from "@/lib/explorer-filters-storage";
-import type { ModelSummary, Facets, FiltersState } from "@/lib/types";
+import { isSemanticType, type ModelSummary, type Facets, type FiltersState } from "@/lib/types";
 
 const ITEMS_PER_PAGE = 20;
 
@@ -62,9 +62,18 @@ export default function ExplorerPage() {
     }
     setError(null);
 
+    let retrying = false;
     try {
       const offset = (currentPage - 1) * ITEMS_PER_PAGE;
       const response = await fetchModels(ITEMS_PER_PAGE, offset, filters);
+      // Filters are stored per browser, not per project: drop a semantic type this project lacks.
+      const { resourceType } = filters;
+      if (resourceType && isSemanticType(resourceType) && !response.facets.resource_types?.includes(resourceType)) {
+        retrying = true;
+        setFilters({ ...filters, resourceType: undefined });
+        setCurrentPage(1);
+        return;
+      }
       setModels(response.items);
       setFacets(response.facets);
       setTotal(response.total);
@@ -73,8 +82,10 @@ export default function ExplorerPage() {
       console.error("Failed to load models:", err);
       setError("Failed to load models. Please try again.");
     } finally {
-      setIsInitialLoading(false);
-      setIsRefreshing(false);
+      if (!retrying) {
+        setIsInitialLoading(false);
+        setIsRefreshing(false);
+      }
     }
   }, [currentPage, filters, filtersReady]);
 
