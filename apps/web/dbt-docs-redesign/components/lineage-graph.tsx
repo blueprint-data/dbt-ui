@@ -69,6 +69,7 @@ import {
 import { cn } from "@/lib/utils";
 import {
   modelToSelectorString,
+  isSemanticSelector,
   resolveSelectToIds,
   resolveExcludeToDroppedIds,
   resolveSelectFocusModelId,
@@ -79,6 +80,7 @@ import type {
   ResourceType,
   LineageGraphEdge,
 } from "@/lib/types";
+import { isSemanticType } from "@/lib/types";
 
 // ─── Constants ───────────────────────────────────────────
 
@@ -88,6 +90,13 @@ const NODE_HEIGHT = 48;
 /** Must match `LINEAGE_REFOCUS_REOPEN_KEY` in app-shell (graph open after explorer → model). */
 const LINEAGE_REFOCUS_REOPEN_KEY = "dbt-lineage-refocus-reopen";
 
+const GRAPH_RESOURCES: ResourceType[] = ["model", "seed", "snapshot", "source", "semantic_model", "metric", "saved_query"];
+
+/** Metrics fan out from a few marts, so model graphs start without the semantic layer. */
+function defaultResources(showSemantic: boolean): Set<ResourceType> {
+  return new Set(GRAPH_RESOURCES.filter((type) => showSemantic || !isSemanticType(type)));
+}
+
 const MATERIALIZATION_COLORS: Record<string, string> = {
   table: "#10b981",
   view: "#0ea5e9",
@@ -95,6 +104,9 @@ const MATERIALIZATION_COLORS: Record<string, string> = {
   snapshot: "#ec4899",
   seed: "#f59e0b",
   source: "#f97316",
+  semantic_model: "#a855f7",
+  metric: "#e11d48",
+  saved_query: "#0d9488",
   default: "#94a3b8",
 };
 
@@ -322,7 +334,7 @@ function LineageGraphInner({
 
   // Filters
   const [selectedResources, setSelectedResources] = useState<Set<ResourceType>>(
-    new Set(["model", "seed", "snapshot", "source"])
+    () => defaultResources(false)
   );
   const [selectedPackages, setSelectedPackages] = useState<Set<string>>(
     new Set()
@@ -333,6 +345,12 @@ function LineageGraphInner({
   const [selectComboboxOpen, setSelectComboboxOpen] = useState(false);
   const [selectComboQuery, setSelectComboQuery] = useState("");
   const [excludeInput, setExcludeInput] = useState("");
+
+  const focusIsSemantic =
+    isSemanticType(selectedModelId?.split(".")[0] ?? "") || isSemanticSelector(selectExpression);
+  useEffect(() => {
+    setSelectedResources(defaultResources(focusIsSemantic));
+  }, [focusIsSemantic]);
   const applySelectDefaultRef = useRef(false);
   const prevLineageOpenRef = useRef(false);
 
@@ -435,6 +453,13 @@ function LineageGraphInner({
   }, [open]);
 
   // ─── Computed Values ─────────────────────────────────
+
+  /** Semantic types are only offered when the project has them. */
+  const availableResources = useMemo(() => {
+    const present = new Set(graphModels.map((m) => m.resource_type));
+    return GRAPH_RESOURCES.filter((type) => !isSemanticType(type) || present.has(type));
+  }, [graphModels]);
+  const selectedCount = availableResources.filter((type) => selectedResources.has(type)).length;
 
   const allPackages = useMemo(
     () => [...new Set(graphModels.map((m) => m.package_name))],
@@ -1094,15 +1119,15 @@ function LineageGraphInner({
             <DropdownMenuTrigger asChild>
               <div className="flex items-center justify-between bg-muted/50 px-3 py-2 rounded border border-border cursor-pointer hover:bg-muted transition-colors">
                 <span className="text-[11px] font-medium text-foreground">
-                  {selectedResources.size === 3
+                  {selectedCount === availableResources.length
                     ? "All selected"
-                    : `${selectedResources.size} selected`}
+                    : `${selectedCount} selected`}
                 </span>
                 <ChevronDown className="h-3 w-3 text-muted-foreground" />
               </div>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-48 bg-popover border-border text-popover-foreground">
-              {(["model", "seed", "snapshot", "source"] as const).map((type) => (
+              {availableResources.map((type) => (
                 <DropdownMenuCheckboxItem
                   key={type}
                   checked={selectedResources.has(type as ResourceType)}
@@ -1116,7 +1141,7 @@ function LineageGraphInner({
                     })
                   }
                 >
-                  {type}
+                  {type.replace("_", " ")}
                 </DropdownMenuCheckboxItem>
               ))}
             </DropdownMenuContent>
